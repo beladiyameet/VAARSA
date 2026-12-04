@@ -187,26 +187,37 @@ echo "\n6. Promotional Discount Coupon Engine:\n";
 
 assert_phase7(couponSchemaAvailable($conn), "couponSchemaAvailable reports true");
 
-// Test coupon retrieval
-$c10 = getCouponByCode($conn, 'VAARSA10');
-assert_phase7($c10 !== null && $c10['discount_type'] === 'percentage', "getCouponByCode retrieves seeded 'VAARSA10' (10% percentage discount)");
+$testCode10 = 'TEST10' . strtoupper(bin2hex(random_bytes(4)));
+$testCode50 = 'TEST50' . strtoupper(bin2hex(random_bytes(4)));
+$couponInsert = $conn->prepare(
+    "INSERT INTO coupons (code, description, discount_type, discount_value, min_order_amount, max_discount_amount, max_uses, used_count, is_active)
+     VALUES (?, 'CI percentage test', 'percentage', 10.00, 0.00, 0.00, 0, 0, 1),
+            (?, 'CI fixed test', 'fixed', 50.00, 300.00, NULL, 0, 0, 1)"
+);
+$couponInsert->bind_param('ss', $testCode10, $testCode50);
+$couponInsert->execute();
+$couponInsert->close();
 
-$c50 = getCouponByCode($conn, 'ORGANIC50');
-assert_phase7($c50 !== null && $c50['discount_type'] === 'fixed', "getCouponByCode retrieves seeded 'ORGANIC50' (₹50 fixed discount)");
+// Test coupon retrieval
+$c10 = getCouponByCode($conn, $testCode10);
+assert_phase7($c10 !== null && $c10['discount_type'] === 'percentage', "getCouponByCode retrieves the active percentage test coupon");
+
+$c50 = getCouponByCode($conn, $testCode50);
+assert_phase7($c50 !== null && $c50['discount_type'] === 'fixed', "getCouponByCode retrieves the active fixed test coupon");
 
 // Validation: minimum order amount check
 $subLow = 150.00;
-$valLow = validateCouponDiscount($conn, 'ORGANIC50', $subLow);
-assert_phase7($valLow['valid'] === false && str_contains($valLow['error'], 'minimum order'), "ORGANIC50 correctly rejects order below min_order_amount (₹300 required, got ₹150)");
+$valLow = validateCouponDiscount($conn, $testCode50, $subLow);
+assert_phase7($valLow['valid'] === false && str_contains($valLow['error'], 'minimum order'), "Fixed test coupon rejects an order below its ₹300 minimum");
 
 // Validation: eligible order
 $subGood = 500.00;
-$valGood = validateCouponDiscount($conn, 'ORGANIC50', $subGood);
-assert_phase7($valGood['valid'] === true && (float)$valGood['discount_amount'] === 50.00 && (float)$valGood['final_total'] === 450.00, "ORGANIC50 successfully applies ₹50 discount on ₹500 order (payable: ₹450)");
+$valGood = validateCouponDiscount($conn, $testCode50, $subGood);
+assert_phase7($valGood['valid'] === true && (float)$valGood['discount_amount'] === 50.00 && (float)$valGood['final_total'] === 450.00, "Fixed test coupon applies ₹50 on a ₹500 order");
 
 // Validation: percentage coupon with cap
-$valPerc = validateCouponDiscount($conn, 'VAARSA10', 1000.00);
-assert_phase7($valPerc['valid'] === true && (float)$valPerc['discount_amount'] === 100.00 && (float)$valPerc['final_total'] === 900.00, "VAARSA10 calculates 10% discount on ₹1000 (discount: ₹100, payable: ₹900)");
+$valPerc = validateCouponDiscount($conn, $testCode10, 1000.00);
+assert_phase7($valPerc['valid'] === true && (float)$valPerc['discount_amount'] === 100.00 && (float)$valPerc['final_total'] === 900.00, "Percentage test coupon calculates 10% off a ₹1000 order");
 
 // Test applyCouponToOrder recording
 $testCouponId = (int)$c10['id'];
@@ -214,12 +225,15 @@ $initialUsed = (int)$c10['used_count'];
 $redeemed = applyCouponToOrder($conn, $testCouponId, $testUserId, 'TEST-ORD-999992', 100.00, 1000.00);
 assert_phase7($redeemed, "applyCouponToOrder records redemption in coupon_redemptions table");
 
-$c10After = getCouponByCode($conn, 'VAARSA10');
+$c10After = getCouponByCode($conn, $testCode10);
 assert_phase7((int)$c10After['used_count'] === $initialUsed + 1, "applyCouponToOrder increments coupon used_count");
 
 // Clean up redemption test record
 $conn->query("DELETE FROM coupon_redemptions WHERE user_id = $testUserId AND order_reference = 'TEST-ORD-999992'");
-$conn->query("UPDATE coupons SET used_count = $initialUsed WHERE id = $testCouponId");
+$couponDelete = $conn->prepare("DELETE FROM coupons WHERE code IN (?, ?)");
+$couponDelete->bind_param('ss', $testCode10, $testCode50);
+$couponDelete->execute();
+$couponDelete->close();
 $conn->query("DELETE FROM users WHERE id = $testUserId");
 
 // Verify Coupons Admin GUI
