@@ -129,29 +129,29 @@ echo "\n5. Customer Star Ratings & Verified Reviews System:\n";
 
 assert_phase7(reviewSchemaAvailable($conn), "reviewSchemaAvailable reports true");
 
-// Get a valid existing user from users table
-$userQuery = $conn->query("SELECT id FROM users ORDER BY id ASC LIMIT 1");
-$userRow = $userQuery ? $userQuery->fetch_assoc() : null;
-$testUserId = $userRow ? (int)$userRow['id'] : 3;
+// Create an isolated test customer so the suite works with an empty database.
+$testUsername = 'phase7-user-' . bin2hex(random_bytes(6));
+$testEmail = $testUsername . '@example.invalid';
+$testPasswordHash = password_hash('Phase7TestPass!1', PASSWORD_DEFAULT);
+$testUserInsert = $conn->prepare(
+    "INSERT INTO users (username, email, password, email_verified) VALUES (?, ?, ?, 1)"
+);
+$testUserInsert->bind_param('sss', $testUsername, $testEmail, $testPasswordHash);
+$testUserInsert->execute();
+$testUserId = (int) $testUserInsert->insert_id;
+$testUserInsert->close();
 $testProdId = 1;
+$testOrderId = random_int(800000000, 899999999);
 
 // Clean any previous test reviews for this user & product
 $conn->query("DELETE FROM product_reviews WHERE user_id = $testUserId AND product_id = $testProdId");
 
-// Check eligibility before purchase
-// If user happens to have purchased product 1 before, let's test using another product or test existing check
-$hasOrderCheck = $conn->query("SELECT id FROM orders WHERE user_id = $testUserId AND (unified_product_id = $testProdId OR (product_table IN ('products', 'shopping') AND product_id = $testProdId)) LIMIT 1");
-$initiallyPurchased = $hasOrderCheck && $hasOrderCheck->num_rows > 0;
-
-if (!$initiallyPurchased) {
-    assert_phase7(!canUserReviewProduct($conn, $testUserId, $testProdId), "canUserReviewProduct blocks unverified customer with no order history");
-    
-    // Seed verified test purchase in orders table
-    $conn->query("
-        INSERT INTO orders (order_id, user_id, product_id, product_table, unified_product_id, total_price, payment_method, payment_status, fulfillment_status, order_date, quantity)
-        VALUES (999991, $testUserId, $testProdId, 'products', $testProdId, 230.00, 'cod', 'completed', 'completed', NOW(), 1)
-    ");
-}
+// Check eligibility before purchase, then seed a verified test purchase.
+assert_phase7(!canUserReviewProduct($conn, $testUserId, $testProdId), "canUserReviewProduct blocks unverified customer with no order history");
+$conn->query("
+    INSERT INTO orders (order_id, user_id, product_id, product_table, unified_product_id, total_price, payment_method, payment_status, fulfillment_status, order_date, quantity)
+    VALUES ($testOrderId, $testUserId, $testProdId, 'products', $testProdId, 230.00, 'cod', 'completed', 'delivered', NOW(), 1)
+");
 
 // Now customer is eligible
 assert_phase7(canUserReviewProduct($conn, $testUserId, $testProdId), "canUserReviewProduct authorizes verified purchaser with order history");
@@ -176,10 +176,8 @@ $adminReviewsContent = file_get_contents($adminReviewsFile);
 assert_phase7(str_contains($adminReviewsContent, "Reviews") && str_contains($adminReviewsContent, "Moderation"), "reviews.php renders review moderation interface");
 assert_phase7(str_contains($adminReviewsContent, "moderateReviewStatus") || str_contains($adminReviewsContent, "new_status"), "reviews.php supports review status approval and moderation");
 
-// Clean up test order if we created it
-if (!$initiallyPurchased) {
-    $conn->query("DELETE FROM orders WHERE user_id = $testUserId AND order_id = 999991");
-}
+// Clean up test order and review records.
+$conn->query("DELETE FROM orders WHERE user_id = $testUserId AND order_id = $testOrderId");
 $conn->query("DELETE FROM product_reviews WHERE user_id = $testUserId AND product_id = $testProdId");
 
 // =========================================================================
@@ -222,6 +220,7 @@ assert_phase7((int)$c10After['used_count'] === $initialUsed + 1, "applyCouponToO
 // Clean up redemption test record
 $conn->query("DELETE FROM coupon_redemptions WHERE user_id = $testUserId AND order_reference = 'TEST-ORD-999992'");
 $conn->query("UPDATE coupons SET used_count = $initialUsed WHERE id = $testCouponId");
+$conn->query("DELETE FROM users WHERE id = $testUserId");
 
 // Verify Coupons Admin GUI
 $adminCouponsFile = dirname(__DIR__) . '/admin_panel/coupons.php';
