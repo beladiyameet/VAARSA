@@ -1,0 +1,545 @@
+/**
+ * Vaarsa — Roots of Trust
+ * Cinematic One-Time Entry Experience
+ * Applied to: Welcome Page & Home Page
+ */
+
+:root {
+  --vaarsa-entry-bg-deep: #0c1a10;
+  --vaarsa-entry-bg-mid: #162e1d;
+  --vaarsa-entry-bg-light: #244b2f;
+  --vaarsa-entry-gold: #e2ba6d;
+  --vaarsa-entry-gold-bright: #ffd584;
+  --vaarsa-entry-gold-dark: #b3883b;
+  --vaarsa-entry-cream: #faf7ee;
+  --vaarsa-entry-muted: #b8c7b5;
+}
+
+/* ── Prevent Instant Flash on Previously Visited Sessions ────── */
+html.vaarsa-entry-skip-immediate #vaarsa-entry-overlay {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* ── Main Overlay Curtain ─────────────────────────────────────── */
+.vaarsa-entry-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 45%, var(--vaarsa-entry-bg-light) 0%, var(--vaarsa-entry-bg-mid) 45%, var(--vaarsa-entry-bg-deep) 100%);
+  color: var(--vaarsa-entry-cream);
+  overflow: hidden;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+              visibility 0.65s;
+  will-change: opacity, transform;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.vaarsa-entry-overlay.is-leaving {
+  opacity: 0;
+  transform: scale(1.04);
+  pointer-events: none;
+}
+
+/* ── Ambient Backdrop & Radiant Glow ─────────────────────────── */
+.vaarsa-entry-backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.vaarsa-entry-glow {
+  position: absolute;
+  top: 45%;
+  left: 50%;
+  width: 600px;
+  height: 600px;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(226, 186, 109, 0.22) 0%, rgba(36, 75, 47, 0.15) 45%, transparent 70%);
+  border-radius: 50%;
+  filter: blur(40px);
+  animation: vaarsaGlowPulse 3s ease-in-out infinite alternate;
+}
+
+.vaarsa-entry-ring {
+  position: absolute;
+  top: 45%;
+  left: 50%;
+  width: 520px;
+  height: 520px;
+  transform: translate(-50%, -50%);
+  border: 1px dashed rgba(226, 186, 109, 0.25);
+  border-radius: 50%;
+  animation: vaarsaRingRotate 28s linear infinite;
+}
+
+.vaarsa-entry-ring::after {
+  content: "";
+  position: absolute;
+  inset: -24px;
+  border: 1px solid rgba(226, 186, 109, 0.12);
+  border-radius: 50%;
+}
+
+/* Floating Botanical Particles */
+.vaarsa-entry-particles {
+  position: absolute;
+  inset: 0;
+}
+
+.vaarsa-entry-particles .particle {
+  position: absolute;
+  color: rgba(226, 186, 109, 0.35);
+  font-size: 14px;
+  animation: vaarsaParticleFloat 6s ease-in-out infinite;
+}
+
+.vaarsa-entry-particles .p1 { top: 18%; left: 22%; animation-duration: 5s; animation-delay: 0.2s; font-size: 16px; }
+.vaarsa-entry-particles .p2 { top: 72%; left: 18%; animation-duration: 6.5s; animation-delay: 0.8s; font-size: 14px; }
+.vaarsa-entry-particles .p3 { top: 25%; right: 20%; animation-duration: 5.8s; animation-delay: 0.4s; font-size: 18px; }
+.vaarsa-entry-particles .p4 { top: 68%; right: 24%; animation-duration: 7s; animation-delay: 1.2s; font-size: 15px; }
+.vaarsa-entry-particles .p5 { top: 12%; left: 48%; animation-duration: 6.2s; animation-delay: 0.5s; font-size: 13px; }
+.vaarsa-entry-particles .p6 { bottom: 15%; left: 52%; animation-duration: 5.4s; animation-delay: 1s; font-size: 14px; }
+
+/* ── Content Modal & Layout ──────────────────────────────────── */
+.vaarsa-entry-modal {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 580px;
+  padding: 32px 24px;
+  margin: 0 auto;
+}
+
+/* Skip Button */
+.vaarsa-entry-skip {
+  position: fixed;
+  top: 24px;
+  right: 28px;
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: var(--vaarsa-entry-cream);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: all 0.2s ease;
+  animation: vaarsaFadeIn 0.8s ease backwards 0.3s;
+}
+
+.vaarsa-entry-skip:hover {
+  background: rgba(226, 186, 109, 0.2);
+  border-color: var(--vaarsa-entry-gold);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.vaarsa-entry-skip-hint {
+  font-size: 10px;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 4px;
+  color: var(--vaarsa-entry-muted);
+}
+
+/* Central Brand Emblem */
+.vaarsa-entry-emblem {
+  position: relative;
+  width: 100px;
+  height: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 22px;
+  animation: vaarsaEmblemEntrance 1s cubic-bezier(0.16, 1, 0.3, 1) backwards 0.15s;
+}
+
+.vaarsa-entry-emblem__halo {
+  position: absolute;
+  inset: -12px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(226, 186, 109, 0.45) 0%, rgba(226, 186, 109, 0.05) 60%, transparent 80%);
+  filter: blur(8px);
+  animation: vaarsaHaloBreathe 2.4s ease-in-out infinite;
+}
+
+.vaarsa-entry-emblem__ring {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(226, 186, 109, 0.6);
+  box-shadow: 0 0 20px rgba(226, 186, 109, 0.3), inset 0 0 14px rgba(226, 186, 109, 0.2);
+}
+
+.vaarsa-entry-logo {
+  position: relative;
+  width: 78px;
+  height: 78px;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.5));
+  animation: vaarsaLogoFloat 3s ease-in-out infinite alternate;
+}
+
+/* Heritage Pill */
+.vaarsa-entry-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(226, 186, 109, 0.14);
+  border: 1px solid rgba(226, 186, 109, 0.35);
+  color: var(--vaarsa-entry-gold-bright);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 6px 16px;
+  border-radius: 999px;
+  margin-bottom: 14px;
+  animation: vaarsaSlideDown 0.8s cubic-bezier(0.16, 1, 0.3, 1) backwards 0.3s;
+}
+
+.vaarsa-entry-pill i {
+  color: var(--vaarsa-entry-gold);
+  font-size: 11px;
+}
+
+/* Brand Name & Tagline */
+.vaarsa-entry-title {
+  margin: 0 0 12px;
+  animation: vaarsaFadeInUp 0.9s cubic-bezier(0.16, 1, 0.3, 1) backwards 0.4s;
+}
+
+.vaarsa-entry-title__name {
+  display: block;
+  font-size: clamp(34px, 5.5vw, 48px);
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  line-height: 1.1;
+  text-transform: uppercase;
+  background: linear-gradient(135deg, #ffffff 15%, var(--vaarsa-entry-gold-bright) 50%, var(--vaarsa-entry-gold) 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+.vaarsa-entry-title__tagline {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--vaarsa-entry-muted);
+  letter-spacing: 0.08em;
+  margin-top: 6px;
+}
+
+/* Ornamental Divider */
+.vaarsa-entry-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 260px;
+  margin: 12px auto 16px;
+  animation: vaarsaExpandLine 0.9s ease backwards 0.5s;
+}
+
+.vaarsa-entry-divider .line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(226, 186, 109, 0.6), transparent);
+}
+
+.vaarsa-entry-divider .icon {
+  color: var(--vaarsa-entry-gold);
+  font-size: 13px;
+}
+
+/* Welcome Quote */
+.vaarsa-entry-quote {
+  font-size: 14.5px;
+  color: rgba(250, 247, 238, 0.88);
+  line-height: 1.6;
+  margin: 0 0 24px;
+  max-width: 440px;
+  font-style: italic;
+  animation: vaarsaFadeInUp 0.9s cubic-bezier(0.16, 1, 0.3, 1) backwards 0.6s;
+}
+
+/* Progress Sweep Bar */
+.vaarsa-entry-progress-wrap {
+  width: 180px;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  overflow: hidden;
+  position: relative;
+  animation: vaarsaFadeIn 0.8s ease backwards 0.7s;
+}
+
+.vaarsa-entry-progress-bar {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--vaarsa-entry-gold-dark), var(--vaarsa-entry-gold-bright));
+  border-radius: 999px;
+  box-shadow: 0 0 8px var(--vaarsa-entry-gold);
+  animation: vaarsaProgressBar 2.1s cubic-bezier(0.2, 0.8, 0.3, 1) forwards 0.2s;
+}
+
+/* ── Interactive Replay Trigger (Footer or Badge) ─────────────── */
+.vaarsa-replay-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(38, 62, 39, 0.08);
+  border: 1px solid rgba(38, 62, 39, 0.18);
+  color: #354a2b;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-decoration: none;
+}
+
+.vaarsa-replay-btn:hover {
+  background: #263e27;
+  color: #ffffff;
+  border-color: #263e27;
+  transform: translateY(-1px);
+}
+
+.vaarsa-replay-btn i {
+  color: #bc862f;
+  transition: transform 0.3s ease;
+}
+
+.vaarsa-replay-btn:hover i {
+  transform: rotate(-180deg);
+  color: #ffd584;
+}
+
+/* ── Staggered Page Entrance When Overlay Completes ───────────── */
+body.vaarsa-page-entered .welcome-header,
+body.vaarsa-page-entered .store-header {
+  animation: vaarsaPageHeaderDown 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+body.vaarsa-page-entered .welcome-badge,
+body.vaarsa-page-entered .store-eyebrow {
+  animation: vaarsaPageFadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
+}
+
+body.vaarsa-page-entered .welcome-hero__title,
+body.vaarsa-page-entered .store-hero h1 {
+  animation: vaarsaPageFadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
+}
+
+body.vaarsa-page-entered .welcome-hero__subtitle,
+body.vaarsa-page-entered .store-hero p {
+  animation: vaarsaPageFadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both;
+}
+
+body.vaarsa-page-entered .welcome-hero__actions,
+body.vaarsa-page-entered .store-hero .store-button {
+  animation: vaarsaPageFadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.4s both;
+}
+
+body.vaarsa-page-entered .welcome-artwork-card,
+body.vaarsa-page-entered .store-hero__slide.is-active .store-hero__image {
+  animation: vaarsaPageScaleIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.35s both;
+}
+
+body.vaarsa-page-entered .welcome-pillar-card,
+body.vaarsa-page-entered .store-services__card {
+  animation: vaarsaPageFadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.5s both;
+}
+
+/* ── Keyframe Animations ──────────────────────────────────────── */
+@keyframes vaarsaFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes vaarsaFadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes vaarsaSlideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes vaarsaEmblemEntrance {
+  0% {
+    opacity: 0;
+    transform: scale(0.65) translateY(-20px);
+  }
+  70% {
+    transform: scale(1.05);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes vaarsaLogoFloat {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-5px); }
+}
+
+@keyframes vaarsaHaloBreathe {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  50% {
+    transform: scale(1.15);
+    opacity: 0.9;
+  }
+}
+
+@keyframes vaarsaRingRotate {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+@keyframes vaarsaGlowPulse {
+  0% { transform: translate(-50%, -50%) scale(0.9); opacity: 0.6; }
+  100% { transform: translate(-50%, -50%) scale(1.15); opacity: 0.9; }
+}
+
+@keyframes vaarsaParticleFloat {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-18px) rotate(15deg); }
+}
+
+@keyframes vaarsaExpandLine {
+  from {
+    width: 0;
+    opacity: 0;
+  }
+  to {
+    width: 100%;
+    opacity: 1;
+  }
+}
+
+@keyframes vaarsaProgressBar {
+  0% { width: 0%; }
+  60% { width: 75%; }
+  100% { width: 100%; }
+}
+
+@keyframes vaarsaPageHeaderDown {
+  from {
+    opacity: 0;
+    transform: translateY(-15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes vaarsaPageFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes vaarsaPageScaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* ── Responsive Styling ──────────────────────────────────────── */
+@media (max-width: 640px) {
+  .vaarsa-entry-modal {
+    padding: 24px 18px;
+  }
+
+  .vaarsa-entry-title__name {
+    letter-spacing: 0.16em;
+  }
+
+  .vaarsa-entry-skip {
+    top: 16px;
+    right: 16px;
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+
+  .vaarsa-entry-skip-hint {
+    display: none;
+  }
+
+  .vaarsa-entry-quote {
+    font-size: 13.5px;
+    padding: 0 10px;
+  }
+}
+
+/* ── Accessibility: Reduced Motion ───────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .vaarsa-entry-overlay {
+    transition: none !important;
+  }
+  .vaarsa-entry-emblem,
+  .vaarsa-entry-logo,
+  .vaarsa-entry-particles .particle,
+  .vaarsa-entry-ring,
+  .vaarsa-entry-glow,
+  .vaarsa-entry-progress-bar {
+    animation: none !important;
+  }
+}

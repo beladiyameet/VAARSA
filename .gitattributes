@@ -1,0 +1,37 @@
+# Normalize line endings to LF in the repository for all text files.
+# Windows checkouts will use CRLF locally; Unix/macOS and CI will use LF.
+* text=auto
+
+# Force LF for shell scripts and PHP (consistent with Linux servers)
+*.sh     text eol=lf
+*.php    text eol=lf
+*.css    text eol=lf
+*.js     text eol=lf
+*.json   text eol=lf
+*.sql    text eol=lf
+*.md     text eol=lf
+*.txt    text eol=lf
+*.xml    text eol=lf
+*.html   text eol=lf
+*.htaccess text eol=lf
+
+# Windows-specific scripts keep CRLF
+*.ps1    text eol=crlf
+*.bat    text eol=crlf
+*.cmd    text eol=crlf
+
+# Binary files — no line-ending conversion
+*.png    binary
+*.jpg    binary
+*.jpeg   binary
+*.gif    binary
+*.ico    binary
+*.webp   binary
+*.woff   binary
+*.woff2  binary
+*.ttf    binary
+*.eot    binary
+*.otf    binary
+*.mp4    binary
+*.zip    binary
+*.pdf    binary

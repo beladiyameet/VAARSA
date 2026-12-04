@@ -1,0 +1,57 @@
+name: CI Automated Tests
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    name: PHP 8.2 & MySQL 8.0 Test Runner
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: o_product
+        ports:
+          - 3306:3306
+        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=5
+
+    steps:
+      - name: Checkout Code Repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP Environment
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mysqli, pdo_mysql, json, mbstring, curl
+          coverage: none
+
+      - name: Wait for MySQL Readiness
+        run: |
+          until mysqladmin ping -h 127.0.0.1 -u root -proot --silent; do
+            echo "Waiting for MySQL database container to initialize..."
+            sleep 2
+          done
+          echo "MySQL is healthy and ready!"
+
+      - name: Import Privacy-Safe Staging Schema
+        run: |
+          mysql -h 127.0.0.1 -u root -proot o_product < database/schema/staging_schema_only.sql
+          echo "Complete staging schema imported successfully."
+
+      - name: Run Automated Test Suites
+        env:
+          APP_ENV: testing
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_USERNAME: root
+          DB_PASSWORD: root
+          DB_NAME: o_product
+        run: |
+          php tests/run_all_tests.php

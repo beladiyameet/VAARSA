@@ -1,0 +1,80 @@
+# Local credentials and configuration — NEVER commit real values
+.env
+.env.*
+!.env.example
+*.local.php
+**/credentials*.json
+**/secrets*.json
+
+# Private database credentials & full exports (contains customer PII)
+# Only the sanitized demo SQL in database/review/o_product_sanitized.sql is safe to commit
+/database/o_product.sql
+/database/private/
+/database/backups/
+/backups/
+*.dump
+*.private.sql
+*_private.sql
+*.sql.gz
+*.sql.bak
+*.sql.backup
+*.bak
+
+# Private SMTP / mail configuration (outside web root by design — never inside it)
+/private/
+C:/xampp/private/
+
+# Logs and generated sensitive data
+*.log
+/logs/
+/exports/private/
+
+# Development-only scratch scripts — contain hardcoded user IDs, sessions, admin emails
+/scratch/
+
+# Root-level development test helpers not part of the application
+/test_notification_bell_session.php
+
+# Stray text files accidentally placed inside the image directory
+/img/*.txt
+/img/*.log
+
+# Empty placeholder directories
+/New folder/
+
+# IDE / OS metadata
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+Thumbs.db
+.DS_Store
+Desktop.ini
+ehthumbs.db
+
+# Windows shortcut files
+*.lnk
+
+# PHP composer artifacts (none used yet; ignore if added later)
+/vendor/
+composer.lock
+
+# Node artifacts (none used yet)
+/node_modules/
+package-lock.json
+yarn.lock
+
+# Large binary build outputs
+*.zip
+*.tar.gz
+*.7z
+
+# Internal rollback snapshots and unused background videos
+/snapshots/
+/video/
+
+# Unsafe historical seed exports; use the schema-only staging SQL instead
+/database/seeds/
+
+# Staging distribution bundle
+/staging_package/

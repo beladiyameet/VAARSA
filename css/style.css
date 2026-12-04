@@ -1,0 +1,134 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-size: 120%;
+  background: url('../img/login_image.jpg') no-repeat center center fixed;
+  background-size: cover;
+  font-family: Arial, sans-serif;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+
+#bgVideo {
+  position: fixed;
+  top: 0;
+  left: 0;
+  min-width: 100%;
+  min-height: 100%;
+  object-fit: fill;
+  z-index: -1;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+form,
+.header {
+  width: 350px;
+  backdrop-filter: blur(10px);
+  background-color: rgba(255, 255, 255, 0.15);
+  border-radius: 10px;
+  box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  padding: 20px;
+  color: #fff;
+}
+
+.header {
+  background: #00000047 !important;
+  text-align: center;
+  margin-bottom: 0;
+  border-radius: 10px 10px 0 0;
+}
+
+form {
+  margin-top: 0;
+  border-radius: 0 0 10px 10px;
+}
+
+.input-group {
+  margin: 15px 0;
+}
+
+.input-group label {
+  display: block;
+  margin-bottom: 5px;
+  color: #fff;
+  font-weight: bold;
+}
+
+.input-group input {
+  width: 100%;
+  height: 35px;
+  padding: 5px 10px;
+  font-size: 16px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.8);
+}
+
+.btn {
+  width: 100%;
+  padding: 10px;
+  font-size: 16px;
+  background: #5F9EA0;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+.btn:hover {
+  background: #538c8e;
+}
+
+p {
+  color: #fff;
+  text-align: center;
+}
+
+a {
+  color: #effc09;
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+.error,
+.success {
+  padding: 10px;
+  border-radius: 5px;
+  text-align: left;
+  margin-bottom: 15px;
+  font-weight: bold;
+}
+
+.error {
+  /* border: 1px solid #a94442; */
+  background: #f2dede38;
+  color: #f73e3be4;
+}
+
+.error p {
+  color: #eb1717;
+  text-align: center;
+}
+
+.success {
+  border: 1px solid #3c763d;
+  background: #dff0d8;
+  color: #3c763d;
+}

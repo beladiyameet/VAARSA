@@ -1,0 +1,12 @@
+<?php
+// Optional local or shared-hosting database configuration (e.g. for InfinityFree / cPanel)
+// To use: copy or rename this file to database.local.php and fill in your hosting credentials.
+
+return [
+    'host'     => 'sql123.infinityfree.com', // Enter your MySQL Hostname from InfinityFree panel
+    'username' => 'if0_12345678',             // Enter your MySQL Username
+    'password' => 'your_vpanel_password',    // Enter your vPanel password
+    'database' => 'if0_12345678_vaarsa',      // Enter your full Database Name
+    'port'     => 3306,
+];
+

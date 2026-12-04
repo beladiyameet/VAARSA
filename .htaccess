@@ -1,0 +1,43 @@
+DirectoryIndex Home.php index.php
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Prevent directory listing
+    Options -Indexes
+
+    # Assets hierarchy alias: map /assets/(css|js|img|webfonts) to static directories
+    RewriteRule ^assets/(css|js|img|webfonts)/(.*)$ $1/$2 [L,QSA]
+
+    # Security: Block direct access to hidden files, sensitive configs, and migrations
+    RewriteRule (^|/)\.(?!well-known) - [F]
+    RewriteRule \.(env|sql|log|md|ps1|json|bak|backup|ini|yml|yaml)$ - [F,NC]
+
+    # Preserved secure account-tab route
+    RewriteRule ^account-tab/([a-f0-9]{64})/(.*)$ $2 [L]
+
+    # Friendly short route aliases
+    RewriteRule ^welcome/?$ welcome.php [L,QSA]
+    RewriteRule ^shop/?$ shopping.php [L,QSA]
+    RewriteRule ^catalog/?$ shopping.php [L,QSA]
+    RewriteRule ^cart/?$ cart.php [L,QSA]
+    RewriteRule ^checkout/?$ cod_form.php [L,QSA]
+    RewriteRule ^dashboard/?$ customer_dashboard.php [L,QSA]
+    RewriteRule ^admin/?$ admin_panel/login.php [L,QSA]
+    RewriteRule ^admin/dashboard/?$ admin_panel/dashboard.php [L,QSA]
+    RewriteRule ^login/?$ login.php [L,QSA]
+    RewriteRule ^register/?$ register.php [L,QSA]
+
+    # Extensionless clean URLs: /page loads /page.php (resilient across root and subdirectories)
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME}.php -f
+    RewriteRule ^([^/]+)/?$ $1.php [L,QSA]
+</IfModule>
+
+# Security HTTP response headers
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
