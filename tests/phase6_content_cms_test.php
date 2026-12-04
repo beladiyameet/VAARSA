@@ -76,12 +76,19 @@ assert_phase6(getSiteContent($conn, $testKey, '') === 'Updated Organic Harvest T
 $conn->query("DELETE FROM site_content WHERE content_key = '$testKey'");
 
 // Batch update
+$batchTestKey = 'test_batch_sample_headline_' . time();
 $batchItems = [
     'home_hero_note' => 'Thoughtfully sourced. Made for better living.',
-    'contact_hero_badge' => 'Dedicated Customer Care'
+    'contact_hero_badge' => 'Dedicated Customer Care',
+    $batchTestKey => 'Batch-generated content label'
 ];
 $batchOk = setSiteContentBatch($conn, $batchItems);
 assert_phase6($batchOk, "setSiteContentBatch updates multiple content items");
+assert_phase6(
+    getSiteContent($conn, $batchTestKey, '') === 'Batch-generated content label',
+    "setSiteContentBatch inserts new content with a generated label"
+);
+$conn->query("DELETE FROM site_content WHERE content_key = '$batchTestKey'");
 
 // Section fetching
 $homeSection = getSiteContentSection($conn, 'home');

@@ -124,15 +124,16 @@ function setSiteContentBatch(mysqli $conn, array $items): bool
     $conn->begin_transaction();
     try {
         $stmt = $conn->prepare(
-            'INSERT INTO site_content (content_key, content_value, updated_at)
-             VALUES (?, ?, NOW())
+            'INSERT INTO site_content (content_key, content_value, label, updated_at)
+             VALUES (?, ?, ?, NOW())
              ON DUPLICATE KEY UPDATE content_value = VALUES(content_value), updated_at = NOW()'
         );
 
         foreach ($items as $k => $v) {
             $keyStr = (string) $k;
             $valStr = (string) $v;
-            $stmt->bind_param('ss', $keyStr, $valStr);
+            $label = ucwords(str_replace('_', ' ', $keyStr));
+            $stmt->bind_param('sss', $keyStr, $valStr, $label);
             $stmt->execute();
             clearSiteContentCache($keyStr);
         }
