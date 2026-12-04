@@ -344,10 +344,11 @@ function updateReturnRequestStatus(
             $action = 'return_' . $newStatus;
             $details = "Updated return request #$returnId status to '$newStatus'. Notes: $adminNotes";
             $ip = $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';
+            $entityType = 'return_request';
             $stmtAudit = $conn->prepare(
-                'INSERT INTO admin_audit_logs (admin_username, action, details, ip_address) VALUES (?, ?, ?, ?)'
+                'INSERT INTO admin_audit_logs (admin_username, action, entity_type, entity_id, details, ip_address) VALUES (?, ?, ?, ?, ?, ?)'
             );
-            $stmtAudit->bind_param('ssss', $adminUsername, $action, $details, $ip);
+            $stmtAudit->bind_param('sssiss', $adminUsername, $action, $entityType, $returnId, $details, $ip);
             $stmtAudit->execute();
             $stmtAudit->close();
         }
