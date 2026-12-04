@@ -71,10 +71,17 @@ echo "\n";
 echo "2. Customer Returns & Replacements Engine:\n";
 assert_phase8(returnsSchemaAvailable($conn), "returnsSchemaAvailable reports true");
 
-// Get or seed a test customer
-$testUserStmt = $conn->query("SELECT id FROM users ORDER BY id LIMIT 1");
-$testUser = $testUserStmt->fetch_assoc();
-$testUserId = $testUser ? (int) $testUser['id'] : 1;
+// Create an isolated test customer so the suite works with an empty database.
+$testUsername = 'phase8-user-' . bin2hex(random_bytes(6));
+$testEmail = $testUsername . '@example.invalid';
+$testPasswordHash = password_hash('Phase8TestPass!1', PASSWORD_DEFAULT);
+$testUserInsert = $conn->prepare(
+    "INSERT INTO users (username, email, password, email_verified) VALUES (?, ?, ?, 1)"
+);
+$testUserInsert->bind_param('sss', $testUsername, $testEmail, $testPasswordHash);
+$testUserInsert->execute();
+$testUserId = (int) $testUserInsert->insert_id;
+$testUserInsert->close();
 
 // Test ineligible return for non-existent or pending order
 $ineligible = canOrderBeReturned($conn, $testUserId, 99999999);
@@ -165,10 +172,11 @@ try {
     assert_phase8(true, "Completed return request lifecycle is protected");
 }
 
-// Clean up test order and return record
+// Clean up temporary test records
 $conn->query("DELETE FROM order_returns WHERE id = $retId");
 $conn->query("DELETE FROM orders WHERE id = $testOrderLineId");
-assert_phase8(true, "Cleaned up temporary Phase 8 test order and return records");
+$conn->query("DELETE FROM users WHERE id = $testUserId");
+assert_phase8(true, "Cleaned up temporary Phase 8 test customer, order, and return records");
 
 echo "\n";
 
