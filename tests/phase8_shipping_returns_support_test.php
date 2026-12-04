@@ -83,8 +83,8 @@ assert_phase8($ineligible['eligible'] === false, "Non-existent order is marked i
 // Create a mock delivered test order
 $testOrderGroupId = 888001;
 $testLineInsert = $conn->prepare(
-    "INSERT INTO orders (order_id, user_id, product_id, product_table, total_price, quantity, fulfillment_status, order_date)
-     VALUES (?, ?, 1, 'shopping', 350.00, 1, 'delivered', NOW())"
+    "INSERT INTO orders (order_id, user_id, product_id, product_table, total_price, payment_method, quantity, fulfillment_status, order_date)
+     VALUES (?, ?, 1, 'shopping', 350.00, 'cod', 1, 'delivered', NOW())"
 );
 $testLineInsert->bind_param('ii', $testOrderGroupId, $testUserId);
 $testLineInsert->execute();
