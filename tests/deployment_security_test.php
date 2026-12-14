@@ -94,10 +94,12 @@ if ($origCfVisitor !== null) { $_SERVER['HTTP_CF_VISITOR'] = $origCfVisitor; } e
 // ============================================================================
 echo "\n2. Production Session & Cookie Enforcement:\n";
 
-// Test 2.1: Local development environment allows HTTP without redirection
-$appEnvDev = getenv('APP_ENV') ?: 'development';
+// Test 2.1: Load the app configuration with APP_ENV unset.
+$defaultEnvCode = 'putenv(\'APP_ENV\'); require $argv[1]; echo APP_ENV;';
+$defaultEnvCommand = escapeshellarg(PHP_BINARY) . ' -r ' . escapeshellarg($defaultEnvCode)
+    . ' ' . escapeshellarg(dirname(__DIR__) . '/app/config/app.php');
 assert_security(
-    strtolower($appEnvDev) === 'development' || getenv('APP_ENV') === false,
+    trim((string) shell_exec($defaultEnvCommand)) === 'development',
     "Default local environment is development"
 );
 
@@ -334,13 +336,20 @@ if (file_exists($schemaFile)) {
 }
 
 // Test DB_USER fallback alias in database config
+$originalDbUsername = getenv('DB_USERNAME');
+$originalDbUser = getenv('DB_USER');
+putenv('DB_USERNAME=');
 putenv('DB_USER=test_alias_user');
-$testDbConfig = getDatabaseConfig();
-assert_security(
-    $testDbConfig['username'] === 'test_alias_user',
-    "DB_USER is supported as an alias fallback for DB_USERNAME"
-);
-putenv('DB_USER'); // unset
+try {
+    $testDbConfig = getDatabaseConfig();
+    assert_security(
+        $testDbConfig['username'] === 'test_alias_user',
+        "DB_USER is supported as an alias fallback for DB_USERNAME"
+    );
+} finally {
+    putenv($originalDbUsername === false ? 'DB_USERNAME' : 'DB_USERNAME=' . $originalDbUsername);
+    putenv($originalDbUser === false ? 'DB_USER' : 'DB_USER=' . $originalDbUser);
+}
 
 // Test MAIL_HOST fallback alias in mail settings
 putenv('MAIL_HOST=sandbox.smtp.mailtrap.io');
