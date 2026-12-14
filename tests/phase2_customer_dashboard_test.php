@@ -8,6 +8,7 @@ require_once __DIR__ . '/../config.php';
 require_once __DIR__ . '/../app/catalog.php';
 require_once __DIR__ . '/../app/order_fulfillment.php';
 require_once __DIR__ . '/../app/addresses.php';
+require_once __DIR__ . '/customer_fixture.php';
 
 $passedCount = 0;
 $failedCount = 0;
@@ -62,12 +63,7 @@ assert_phase2(empty($valSuccess), "validateAddressData accepts complete, valid a
 // Test 2: Address CRUD Operations & Strict Ownership Enforcement
 // -------------------------------------------------------------
 echo "\n2. Address CRUD Operations & Strict Ownership Enforcement:\n";
-$userQuery = $conn->query("SELECT id FROM users LIMIT 1");
-$testUser = $userQuery ? $userQuery->fetch_assoc() : null;
-$testUserId = $testUser ? (int) $testUser['id'] : 3;
-
-// Clean existing test records for this user
-$conn->query("DELETE FROM customer_addresses WHERE user_id = $testUserId AND recipient_name = 'Phase2 Automated Test'");
+$testUserId = createTestCustomer($conn);
 
 $testAddressData = [
     'recipient_name' => 'Phase2 Automated Test',
@@ -148,7 +144,6 @@ assert_phase2(strpos($dashCode, 'my_orders.php') !== false, "customer_dashboard.
 
 // 4b. Live Rendering Execution Test
 $_SESSION['user_id'] = $testUserId;
-$_SESSION['username'] = $testUser['username'] ?? 'Test User';
 ob_start();
 include $dashPath;
 $renderedHtml = ob_get_clean();

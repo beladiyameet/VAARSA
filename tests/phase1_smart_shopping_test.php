@@ -8,6 +8,7 @@ require_once __DIR__ . '/../config.php';
 require_once __DIR__ . '/../app/catalog.php';
 require_once __DIR__ . '/../app/wishlist.php';
 require_once __DIR__ . '/../app/services/catalog_search.php';
+require_once __DIR__ . '/customer_fixture.php';
 
 $passedCount = 0;
 $failedCount = 0;
@@ -119,13 +120,8 @@ $schemaAvailable = wishlistSchemaAvailable($conn);
 assert_phase1($schemaAvailable === true, "customer_wishlist database table exists and is available");
 
 if ($schemaAvailable && $activeProduct) {
-    $userQuery = $conn->query("SELECT id FROM users LIMIT 1");
-    $testUser = $userQuery ? $userQuery->fetch_assoc() : null;
-    $testUserId = $testUser ? (int) $testUser['id'] : 3;
+    $testUserId = createTestCustomer($conn);
     $testProductId = (int) $activeProduct['id'];
-
-    // Clean any preexisting test record
-    $conn->query("DELETE FROM customer_wishlist WHERE user_id = $testUserId AND product_id = $testProductId");
 
     // Add to wishlist
     $addRes = addToWishlist($conn, $testUserId, $testProductId);
