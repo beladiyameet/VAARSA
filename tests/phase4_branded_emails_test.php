@@ -324,11 +324,34 @@ $failStateStmt = $conn->prepare("SELECT delivery_status, attempt_count, next_att
 $failStateStmt->bind_param('s', $failKey);
 $failStateStmt->execute();
 $failState = $failStateStmt->get_result()->fetch_assoc();
-$failStateStmt->close();
 
 assert_phase4($failState['delivery_status'] === 'queued', "Failed delivery preserves 'queued' status for subsequent retry");
 assert_phase4((int) $failState['attempt_count'] === 1, "attempt_count incremented to 1");
 assert_phase4($failState['next_attempt_at'] !== null, "next_attempt_at timestamp was calculated and scheduled");
+
+$finalAttempt = $conn->prepare(
+    "UPDATE order_event_email_outbox
+     SET attempt_count = 4, next_attempt_at = UTC_TIMESTAMP()
+     WHERE event_key = ?"
+);
+$finalAttempt->bind_param('s', $failKey);
+$finalAttempt->execute();
+$finalAttempt->close();
+
+assert_phase4(storeNotificationDeliverOrderEmail($conn, $failKey) === false, "Final failed delivery returns false");
+$failStateStmt->execute();
+$terminalState = $failStateStmt->get_result()->fetch_assoc();
+$failStateStmt->close();
+
+assert_phase4(
+    $terminalState['delivery_status'] === 'failed'
+    && (int) $terminalState['attempt_count'] === 5,
+    "Final failed attempt is recorded in the outbox"
+);
+assert_phase4(
+    storeNotificationDeliverOrderEmail($conn, $failKey) === false && $failCount === 2,
+    "Terminally failed email is skipped on subsequent delivery attempts"
+);
 
 // Cleanup test records
 $conn->query("DELETE FROM order_event_email_outbox WHERE customer_id = $testUserId");

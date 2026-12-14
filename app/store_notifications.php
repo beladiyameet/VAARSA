@@ -427,7 +427,7 @@ function storeNotificationDeliverOrderEmail(mysqli $conn, string $eventKey): boo
         if ($delivered) {
             $finish = $conn->prepare(
                 "UPDATE order_event_email_outbox
-                 SET delivery_status = 'sent', claimed_at = NULL, sent_at = UTC_TIMESTAMP(), next_attempt_at = NULL
+                 SET delivery_status = 'sent', claimed_at = NULL, sent_at = UTC_TIMESTAMP(), next_attempt_at = '1970-01-01 00:00:00'
                  WHERE event_key = ? AND delivery_status = 'sending'"
             );
         } else {
@@ -435,7 +435,7 @@ function storeNotificationDeliverOrderEmail(mysqli $conn, string $eventKey): boo
                 "UPDATE order_event_email_outbox
                  SET delivery_status = IF(attempt_count >= 5, 'failed', 'queued'),
                      claimed_at = NULL,
-                     next_attempt_at = IF(attempt_count >= 5, NULL, DATE_ADD(UTC_TIMESTAMP(), INTERVAL LEAST(15 * POW(2, attempt_count - 1), 240) MINUTE))
+                     next_attempt_at = IF(attempt_count >= 5, '1970-01-01 00:00:00', DATE_ADD(UTC_TIMESTAMP(), INTERVAL LEAST(15 * POW(2, attempt_count - 1), 240) MINUTE))
                  WHERE event_key = ? AND delivery_status = 'sending'"
             );
         }
